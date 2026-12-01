@@ -1,7 +1,4 @@
 locals {
-  # Set by scripts/inject-version.sh on every release.
-  upwind_version = "TF-1.0.0"
-
   account_id = data.aws_caller_identity.current.account_id
   partition  = data.aws_partition.current.partition
 
@@ -37,8 +34,4 @@ locals {
   sns_topic_arn = local.is_sns_topic_created ? aws_sns_topic.this[0].arn : var.sns_topic_arn
 
   kms_decrypt_key_arns = compact(distinct([var.s3_kms_key_arn, var.sqs_kms_key_arn]))
-
-  tags = merge(var.tags, {
-    upwind_module_version = local.upwind_version
-  })
 }

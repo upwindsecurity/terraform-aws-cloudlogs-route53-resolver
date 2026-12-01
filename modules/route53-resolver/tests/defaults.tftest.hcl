@@ -173,7 +173,7 @@ run "queues_use_sqs_managed_encryption" {
   }
 }
 
-run "tags_carry_module_version" {
+run "tags_are_applied" {
   command = plan
 
   variables {
@@ -181,8 +181,8 @@ run "tags_carry_module_version" {
   }
 
   assert {
-    condition     = aws_sqs_queue.this.tags["team"] == "dns" && startswith(aws_sqs_queue.this.tags["upwind_module_version"], "TF-")
-    error_message = "Resources must carry the given tags and the module version"
+    condition     = aws_sqs_queue.this.tags == tomap({ team = "dns" })
+    error_message = "Resources must carry the given tags"
   }
 }
 
