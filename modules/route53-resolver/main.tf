@@ -5,7 +5,7 @@ resource "aws_sns_topic" "this" {
   count             = local.is_sns_topic_created ? 1 : 0
   name              = local.sns_topic_name
   kms_master_key_id = var.sns_kms_key_arn
-  tags              = local.tags
+  tags              = var.tags
 }
 
 resource "aws_sns_topic_policy" "this" {
@@ -58,7 +58,7 @@ resource "aws_cloudwatch_event_rule" "this" {
   count       = local.is_eventbridge_rule_created ? 1 : 0
   name        = local.rule_name
   description = var.eventbridge_rule_description
-  tags        = local.tags
+  tags        = var.tags
 
   # One wildcard, because separate prefix and suffix filters in a list match
   # either one.
@@ -89,7 +89,7 @@ resource "aws_sqs_queue" "dlq" {
   message_retention_seconds = 691200
   kms_master_key_id         = var.sqs_kms_key_arn
   sqs_managed_sse_enabled   = var.sqs_kms_key_arn == null ? true : null
-  tags                      = local.tags
+  tags                      = var.tags
 }
 
 resource "aws_sqs_queue" "this" {
@@ -97,7 +97,7 @@ resource "aws_sqs_queue" "this" {
   visibility_timeout_seconds = var.sqs_visibility_timeout_seconds
   kms_master_key_id          = var.sqs_kms_key_arn
   sqs_managed_sse_enabled    = var.sqs_kms_key_arn == null ? true : null
-  tags                       = local.tags
+  tags                       = var.tags
 
   redrive_policy = jsonencode({
     deadLetterTargetArn = aws_sqs_queue.dlq.arn
@@ -157,7 +157,7 @@ resource "aws_iam_role" "upwind" {
   name                 = local.role_name
   path                 = var.role_path
   permissions_boundary = local.permissions_boundary_arn
-  tags                 = local.tags
+  tags                 = var.tags
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
