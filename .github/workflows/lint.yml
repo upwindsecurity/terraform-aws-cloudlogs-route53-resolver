@@ -1,0 +1,43 @@
+name: Lint
+
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+    branches:
+      - main
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+jobs:
+  lint-pr-title:
+    name: Lint PR Title
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Lint PR Title
+      uses: amannn/action-semantic-pull-request@v5
+      with:
+        types: |
+          fix
+          feat
+          docs
+          style
+          refactor
+          perf
+          test
+          build
+          ci
+          chore
+          revert
+        requireScope: false
+        subjectPattern: ^[a-z].+$
+        subjectPatternError: |
+          The subject "{subject}" found in the pull request title "{title}"
+          didn't match the configured pattern. Please ensure that the subject
+          starts with a lowercase character.
+        wip: true
+        validateSingleCommit: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

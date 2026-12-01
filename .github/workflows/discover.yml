@@ -1,0 +1,33 @@
+name: Discover
+
+on:
+  workflow_call:
+    outputs:
+      modules:
+        description: "JSON array of discovered module names"
+        value: ${{ jobs.discover.outputs.modules }}
+      examples:
+        description: "JSON array of discovered example names"
+        value: ${{ jobs.discover.outputs.examples }}
+
+jobs:
+  discover:
+    name: Discover Modules and Examples
+    runs-on: ubuntu-latest
+    outputs:
+      modules: ${{ steps.set-matrix.outputs.modules }}
+      examples: ${{ steps.set-matrix.outputs.examples }}
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v6
+
+    - name: Set Matrix
+      id: set-matrix
+      run: |
+        modules=$(find modules -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | jq -R -s -c 'split("\n")[:-1]')
+        echo "modules=$modules" >> $GITHUB_OUTPUT
+        echo "Discovered modules: $modules"
+
+        examples=$(find examples -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | jq -R -s -c 'split("\n")[:-1]')
+        echo "examples=$examples" >> $GITHUB_OUTPUT
+        echo "Discovered examples: $examples"
